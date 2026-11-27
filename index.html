@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добро пожаловать</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+        }
+        .container {
+            max-width: 400px;
+            width: 90%;
+            padding: 20px;
+        }
+        h1 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+        p {
+            color: #aaaaaa;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+        .fade-in-btn {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1.5s ease forwards;
+            animation-delay: 0.8s;
+        }
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 15px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #000000;
+            background-color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .btn:hover {
+            background-color: #e0e0e0;
+            transform: scale(1.02);
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+        input[type="email"] {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background-color: #111;
+            color: #fff;
+            outline: none;
+        }
+        input[type="email"]:focus {
+            border-color: #ffffff;
+        }
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+            animation: simpleFade 0.5s ease;
+        }
+        @keyframes simpleFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .logout-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #555;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .logout-link:hover {
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="screen-welcome" class="screen">
+            <h1>Добро пожаловать!</h1>
+            <button class="btn fade-in-btn" onclick="goToRegister()">Начать</button>
+        </div>
+
+        <div id="screen-register" class="screen">
+            <h1>Регистрация</h1>
+            <p>Введи свою почту для доступа к файлам</p>
+            <form onsubmit="saveEmail(event)">
+                <input type="email" id="user-email" placeholder="example@mail.ru" required>
+                <button type="submit" class="btn">Продолжить</button>
+            </form>
+        </div>
+
+        <div id="screen-download" class="screen">
+            <h1>Доступ открыт</h1>
+            <p id="welcome-user-text">Вы вошли как: </p>
+            <a href="sistema.zip" download="sistema.zip" class="btn">Скачать ZIP архив</a>
+            
+
+            <span class="logout-link" onclick="logout()">Сменить почту</span>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            const savedEmail = localStorage.getItem('userEmail');
+            if (savedEmail) {
+showDownloadScreen(savedEmail);
+            } else {
+                showScreen('screen-welcome');
+            }
+        };
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goToRegister() {
+            showScreen('screen-register');
+        }
+
+        function saveEmail(event) {
+            event.preventDefault();
+            const emailInput = document.getElementById('user-email').value;
+            if (emailInput) {
+                localStorage.setItem('userEmail', emailInput);
+                showDownloadScreen(emailInput);
+            }
+        }
+
+        function showDownloadScreen(email) {
+            document.getElementById('welcome-user-text').innerText = 'Вы вошли как: ' + email;
+            showScreen('screen-download');
+        }
+
+        function logout() {
+            localStorage.removeItem('userEmail');
+            document.getElementById('user-email').value = '';
+            showScreen('screen-welcome');
+        }
+    </script>
+
+</body>
+</html>
